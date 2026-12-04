@@ -4,20 +4,6 @@ An experiment in eager, owned collection APIs, inspired by Elixir's standard lib
 
 Doing my best to optimize for the reader at the API boundary. And then optimize for the machine behind it.
 
-```rust
-use expressive_rust::StrExt;
-
-let words = "The fox the DOG"
-    .words()
-    .map(|word| word.to_lowercase())
-    .uniq()
-    .sort();
-
-assert_eq!(words.into_vec(), vec!["dog", "fox", "the"]);
-```
-
-Here's a before and after example. There are many interesting improvements here. Note, for example, that changing the order of function calls is trivial with Expressive-Rust. But in the standard library, it would require real refactoring if you cross these boundaries:
-
 ### Before
 
 ```rust
@@ -54,6 +40,10 @@ let result = input
     .reverse()
     .map(|n| n * n);
 ```
+
+
+There are many interesting improvements here. Note, for example, that changing the order of function calls is trivial with Expressive-Rust. But in the standard library, it would require real refactoring if you cross those boundaries.
+
 
 I also clean up the lack of full comparison support: `.filter(|&n| n > 0)` or `.filter(|n| *n > 0)` becomes `.filter(|n| n > 0)`. (The lack of symmetric equality and inequality support has really bugged me, so it's a chance for me to fix it.)
 
