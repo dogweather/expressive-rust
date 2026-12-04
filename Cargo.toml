@@ -2,7 +2,13 @@
 name = "expressive-rust"
 version = "0.1.0"
 edition = "2024"
-description = "An experiment in expressive, owned collection APIs"
-publish = false
+description = "Elixir-inspired, eager collection APIs for expressive Rust application code"
+license = "MIT"
+repository = "https://github.com/dogweather/expressive-rust"
+homepage = "https://github.com/dogweather/expressive-rust"
+readme = "README.md"
+keywords = ["collections", "elixir", "functional", "fluent", "ergonomics"]
+categories = ["data-structures", "rust-patterns"]
+publish = ["crates-io"]
 
 [dependencies]

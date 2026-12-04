@@ -4,6 +4,27 @@ An experiment in eager, owned collection APIs, inspired by Elixir's standard lib
 
 Doing my best to optimize for the reader at the API boundary. And then optimize for the machine behind it.
 
+## Installation
+
+Once version 0.1.0 is published to crates.io:
+
+```sh
+cargo add expressive-rust
+```
+
+```rust
+use expressive_rust::List;
+
+let result = List::from([3, 1, 2, 3])
+    .filter(|n| n > 1)
+    .uniq()
+    .sort();
+
+assert_eq!(result.into_vec(), vec![2, 3]);
+```
+
+This is an early experimental API and may change in future 0.x releases.
+
 ### Before
 
 ```rust
@@ -114,3 +135,7 @@ type, and no element needs to implement Clone. Arbitrary user-defined types
 support wrapper-left comparisons when their underlying comparison traits allow
 them; reverse comparisons need a concrete implementation. Arithmetic and
 wrapper-to-wrapper comparisons are outside this initial experiment.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
