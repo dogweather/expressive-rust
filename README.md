@@ -16,6 +16,47 @@ let words = "The fox the DOG"
 assert_eq!(words.into_vec(), vec!["dog", "fox", "the"]);
 ```
 
+Here's a before and after example. There are many interesting improvements here. Note, for example, that changing the order of function calls is trivial with Expressive-Rust. But in the standard library, it would require real refactoring if you cross these boundaries:
+
+### Before
+
+```rust
+let mut numbers: Vec<_> = input
+    .into_iter()
+    .flatten()
+    .skip(2)
+    .collect();
+
+numbers.sort();
+numbers.dedup();
+
+let result: Vec<_> = numbers
+    .into_iter()
+    .filter(|&n| n > 0)
+    .take(5)
+    .collect::<Vec<_>>()
+    .into_iter()
+    .rev()
+    .map(|n| n * n)
+    .collect();
+```
+
+### After
+
+```rust
+let result = input
+    .compact()
+    .drop(2)
+    .sort()
+    .uniq()
+    .filter(|n| n > 0)
+    .take(5)
+    .reverse()
+    .map(|n| n * n);
+```
+
+I also clean up the lack of full comparison support: `.filter(|&n| n > 0)` or `.filter(|n| *n > 0)` becomes `.filter(|n| n > 0)`. (The lack of symmetric equality and inequality support has really bugged me, so it's a chance for me to fix it.)
+
 ## Design
 
 Elixir's [Enum](https://elixir.hexdocs.pm/1.20.5/Enum.html), [List](https://elixir.hexdocs.pm/1.20.5/List.html), and [String](https://elixir.hexdocs.pm/1.20.5/String.html) are the preferred API design references. Reuse their vocabulary and semantics where appropriate, while adapting to Rust's type system.
