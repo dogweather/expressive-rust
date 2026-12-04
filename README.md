@@ -57,6 +57,28 @@ let result = input
 
 I also clean up the lack of full comparison support: `.filter(|&n| n > 0)` or `.filter(|n| *n > 0)` becomes `.filter(|n| n > 0)`. (The lack of symmetric equality and inequality support has really bugged me, so it's a chance for me to fix it.)
 
+## Initial API
+
+| Method | Behavior |
+| --- | --- |
+| count / is_empty | Observe the collection without consuming it |
+| map | Transform owned elements, possibly changing type |
+| filter / reject | Retain or discard matching elements in place |
+| sort / reverse | Reorder the sequence |
+| uniq | Preserve first occurrences without cloning elements |
+| take / drop | Keep or discard a prefix |
+| append | Add an element |
+| flatten | Flatten one level of nested Lists |
+| compact | Remove None and unwrap Some |
+| words (StrExt) | Split text into owned strings |
+
+`take` and `drop` currently accept nonnegative counts only. `flatten` removes one typed nesting level. `append` adds one element, and `compact` unwraps optional elements; neither has a direct same-named Elixir equivalent. `words()` corresponds to whitespace splitting (`String.split/1`), but avoids colliding with Rust's inherent `str::split` method. Rust interoperability methods retain their conventional names.
+
+Sorting preserves the vector allocation but may use scratch space.
+`uniq` uses a temporary hash set of references and a keep mask.
+Map may allocate a new vector.
+
+
 ## Design
 
 Elixir's [Enum](https://elixir.hexdocs.pm/1.20.5/Enum.html), [List](https://elixir.hexdocs.pm/1.20.5/List.html), and [String](https://elixir.hexdocs.pm/1.20.5/String.html) are the preferred API design references. Reuse their vocabulary and semantics where appropriate, while adapting to Rust's type system.
@@ -102,27 +124,3 @@ type, and no element needs to implement Clone. Arbitrary user-defined types
 support wrapper-left comparisons when their underlying comparison traits allow
 them; reverse comparisons need a concrete implementation. Arithmetic and
 wrapper-to-wrapper comparisons are outside this initial experiment.
-
-## Initial API
-
-| Method | Behavior |
-| --- | --- |
-| count / is_empty | Observe the collection without consuming it |
-| map | Transform owned elements, possibly changing type |
-| filter / reject | Retain or discard matching elements in place |
-| sort / reverse | Reorder the sequence |
-| uniq | Preserve first occurrences without cloning elements |
-| take / drop | Keep or discard a prefix |
-| append | Add an element |
-| flatten | Flatten one level of nested Lists |
-| compact | Remove None and unwrap Some |
-| words (StrExt) | Split text into owned strings |
-
-`take` and `drop` currently accept nonnegative counts only. `flatten` removes one typed nesting level. `append` adds one element, and `compact` unwraps optional elements; neither has a direct same-named Elixir equivalent. `words()` corresponds to whitespace splitting (`String.split/1`), but avoids colliding with Rust's inherent `str::split` method. Rust interoperability methods retain their conventional names.
-
-Sorting preserves the vector allocation but may use scratch space.
-`uniq` uses a temporary hash set of references and a keep mask.
-Map may allocate a new vector.
-
-Run the experiments with `cargo test`. This API is exploratory and not
-yet intended for publication.
