@@ -1,6 +1,6 @@
 # Expressive Rust
 
-An experiment in eager, owned collection APIs, inspired by Ruby's Enumerable.
+An experiment in eager, owned collection APIs, inspired by Elixir's standard library.
 
 **Optimize for the reader at the API boundary. Optimize for the machine behind it.**
 
@@ -10,13 +10,15 @@ use expressive_rust::StrExt;
 let words = "The fox the DOG"
     .words()
     .map(|word| word.to_lowercase())
-    .unique()
-    .sorted();
+    .uniq()
+    .sort();
 
 assert_eq!(words.into_vec(), vec!["dog", "fox", "the"]);
 ```
 
 ## Design
+
+Elixir's [Enum](https://elixir.hexdocs.pm/1.20.5/Enum.html), [List](https://elixir.hexdocs.pm/1.20.5/List.html), and [String](https://elixir.hexdocs.pm/1.20.5/String.html) are the preferred API design references. Reuse their vocabulary and semantics where appropriate, while adapting to Rust's type system.
 
 - Eager, owned collections by default.
 - Transformations consume their receiver and return a value.
@@ -31,7 +33,7 @@ For example, sorting looks functional at the call site:
 use expressive_rust::List;
 
 let numbers = List::from([3, 1, 2]);
-let sorted = numbers.sorted();
+let sorted = numbers.sort();
 assert_eq!(sorted.as_slice(), &[1, 2, 3]);
 ```
 
@@ -43,18 +45,21 @@ copying or persistent immutability. Elements can still contain shared state.
 
 | Method | Behavior |
 | --- | --- |
+| count / is_empty | Observe the collection without consuming it |
 | map | Transform owned elements, possibly changing type |
 | filter / reject | Retain or discard matching elements in place |
-| sorted / reversed | Reorder the sequence |
-| unique | Preserve first occurrences without cloning elements |
-| take / drop_first | Keep or discard a prefix |
-| appended | Add an element |
-| flattened | Flatten one level of nested Lists |
+| sort / reverse | Reorder the sequence |
+| uniq | Preserve first occurrences without cloning elements |
+| take / drop | Keep or discard a prefix |
+| append | Add an element |
+| flatten | Flatten one level of nested Lists |
 | compact | Remove None and unwrap Some |
 | words (StrExt) | Split text into owned strings |
 
+`take` and `drop` currently accept nonnegative counts only. `flatten` removes one typed nesting level. `append` adds one element, and `compact` unwraps optional elements; neither has a direct same-named Elixir equivalent. `words()` corresponds to whitespace splitting (`String.split/1`), but avoids colliding with Rust's inherent `str::split` method. Rust interoperability methods retain their conventional names.
+
 Sorting preserves the vector allocation but may use scratch space.
-Unique uses a temporary hash set of references and a keep mask.
+`uniq` uses a temporary hash set of references and a keep mask.
 Map may allocate a new vector.
 
 Run the experiments with `cargo test`. This API is exploratory and not

@@ -13,7 +13,7 @@ impl<T> List<T> {
         Self(Vec::new())
     }
 
-    pub fn len(&self) -> usize {
+    pub fn count(&self) -> usize {
         self.0.len()
     }
 
@@ -46,7 +46,7 @@ impl<T> List<T> {
         self.filter(|item| !predicate(item))
     }
 
-    pub fn reversed(mut self) -> Self {
+    pub fn reverse(mut self) -> Self {
         self.0.reverse();
         self
     }
@@ -56,20 +56,20 @@ impl<T> List<T> {
         self
     }
 
-    pub fn drop_first(mut self, n: usize) -> Self {
-        let n = n.min(self.len());
-        self.0.drain(..n);
+    pub fn drop(mut self, n: usize) -> Self {
+        let n = n.min(self.count());
+        drop(self.0.drain(..n));
         self
     }
 
-    pub fn appended(mut self, item: T) -> Self {
+    pub fn append(mut self, item: T) -> Self {
         self.0.push(item);
         self
     }
 }
 
 impl<T: Ord> List<T> {
-    pub fn sorted(mut self) -> Self {
+    pub fn sort(mut self) -> Self {
         self.0.sort();
         self
     }
@@ -77,7 +77,7 @@ impl<T: Ord> List<T> {
 
 impl<T: Eq + Hash> List<T> {
     /// Keep the first occurrence of each value, preserving order.
-    pub fn unique(mut self) -> Self {
+    pub fn uniq(mut self) -> Self {
         let keep: Vec<bool> = {
             let mut seen = HashSet::new();
             self.0.iter().map(|item| seen.insert(item)).collect()
@@ -89,7 +89,7 @@ impl<T: Eq + Hash> List<T> {
 }
 
 impl<T> List<List<T>> {
-    pub fn flattened(self) -> List<T> {
+    pub fn flatten(self) -> List<T> {
         self.into_iter().flatten().collect()
     }
 }
