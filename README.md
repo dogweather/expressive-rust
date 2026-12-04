@@ -2,7 +2,7 @@
 
 An experiment in eager, owned collection APIs, inspired by Elixir's standard library.
 
-**Optimize for the reader at the API boundary. Optimize for the machine behind it.**
+Doing my best to optimize for the reader at the API boundary. And then optimize for the machine behind it.
 
 ```rust
 use expressive_rust::StrExt;
