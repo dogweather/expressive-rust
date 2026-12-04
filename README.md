@@ -45,7 +45,7 @@ let result = input
 There are many interesting improvements here. Note, for example, that changing the order of function calls is trivial with Expressive-Rust. But in the standard library, it would require real refactoring if you cross those boundaries.
 
 
-I also clean up the lack of full comparison support: `.filter(|&n| n > 0)` or `.filter(|n| *n > 0)` becomes `.filter(|n| n > 0)`. (The lack of symmetric equality and inequality support has really bugged me, so it's a chance for me to fix it.)
+I also clean up the lack of full comparison support in standard Rust: `.filter(|&n| n > 0)` or `.filter(|n| *n > 0)` becomes `.filter(|n| n > 0)`. (The lack of symmetric equality and inequality support has really bugged me, so it's a chance for me to fix it.)
 
 ## Initial API
 
