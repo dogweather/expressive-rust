@@ -1,3 +1,4 @@
+use crate::Value;
 use std::collections::HashSet;
 use std::hash::Hash;
 
@@ -37,12 +38,12 @@ impl<T> List<T> {
         self.0.into_iter().map(f).collect()
     }
 
-    pub fn filter(mut self, predicate: impl FnMut(&T) -> bool) -> Self {
-        self.0.retain(predicate);
+    pub fn filter(mut self, mut predicate: impl FnMut(Value<'_, T>) -> bool) -> Self {
+        self.0.retain(|item| predicate(Value::new(item)));
         self
     }
 
-    pub fn reject(self, mut predicate: impl FnMut(&T) -> bool) -> Self {
+    pub fn reject(self, mut predicate: impl FnMut(Value<'_, T>) -> bool) -> Self {
         self.filter(|item| !predicate(item))
     }
 

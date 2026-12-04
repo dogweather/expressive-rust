@@ -41,6 +41,27 @@ Internally, sorting mutates the existing vector and returns it. The original
 binding has been moved. This is consuming value transformation, not implicit
 copying or persistent immutability. Elements can still contain shared state.
 
+## Value-style predicates
+
+```rust
+use expressive_rust::List;
+
+let numbers = List::from([1, 2, 3, 4])
+    .filter(|n| n > 1)
+    .reject(|n| 3 == n);
+assert_eq!(numbers.into_vec(), vec![2, 4]);
+```
+
+Predicates receive a lightweight borrowed `Value<T>` instead of a raw reference.
+Comparison operators delegate to the underlying type. Reciprocal comparisons
+are provided for primitive numbers, booleans, characters and common string types.
+Method calls work through Deref; use `value.as_ref()` or `&value` to adapt existing
+functions that expect references. Neither the collection nor its elements change
+type, and no element needs to implement Clone. Arbitrary user-defined types
+support wrapper-left comparisons when their underlying comparison traits allow
+them; reverse comparisons need a concrete implementation. Arithmetic and
+wrapper-to-wrapper comparisons are outside this initial experiment.
+
 ## Initial API
 
 | Method | Behavior |
